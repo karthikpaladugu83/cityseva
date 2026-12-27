@@ -505,7 +505,7 @@ const TRANSLATIONS = {
 
 const LanguageContext = createContext({
   lang: "en",
-  setLang: () => {},
+  setLang: (_language) => {},
   t: (key) => TRANSLATIONS.en[key] || key,
 });
 

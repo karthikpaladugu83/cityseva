@@ -1,0 +1,474 @@
+.vista .wrap {
+  display: grid;
+  grid-template-columns: 1fr 1.03fr;
+  align-items: center;
+  gap: 2%;
+  padding: 44px 0 50px;
+}
+.vista picture:after {
+  background:
+    linear-gradient(90deg, #0d291c 19%, #0d291cd4 49%, #123a2add),
+    linear-gradient(0deg, #0d291c, transparent);
+}
+.vista .lead p {
+  max-width: 470px;
+}
+.vista .down {
+  display: none;
+}
+.vista .lead h1 {
+  font-size: clamp(58px, 6.65vw, 100px);
+}
+.district {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+  animation: rise 0.9s var(--ease) backwards;
+}
+.district:before {
+  content: "";
+  position: absolute;
+  inset: -12% -6%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #729d7366, transparent 68%);
+}
+.district button,
+.filters button,
+.pages button,
+.phase button,
+.metric-choice {
+  cursor: pointer;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  transition:
+    background 0.25s,
+    transform 0.3s,
+    color 0.25s;
+}
+.district-top,
+.dock,
+.pages,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.district-top {
+  justify-content: center;
+  font-size: 13px;
+  color: #f6f2e8;
+  font-weight: 650;
+}
+.district-top svg {
+  width: 15px;
+}
+.district .pause {
+  min-width: 42px;
+}
+.block-map {
+  position: relative;
+  aspect-ratio: 4/3;
+}
+.block-map:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(26.56deg, #fff2 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-26.56deg, #fff2 0 1px, transparent 1px 28px);
+  mask-image: radial-gradient(ellipse, #000 30%, transparent 72%);
+}
+.model {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 22px 16px #031d16aa);
+}
+.district .pin {
+  position: absolute;
+  translate: -50% -100%;
+  width: 46px;
+  height: 46px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 8px;
+  rotate: -45deg;
+  background: #fdfaf0;
+  color: #143d29;
+  box-shadow: -6px 7px 14px #08170966;
+}
+.pin svg {
+  rotate: 45deg;
+}
+.district .pin[aria-pressed="true"] {
+  background: #f7ca5d;
+  border-color: #fff1b4;
+  z-index: 1;
+  transform: scale(1.16);
+}
+.pin:hover {
+  transform: scale(1.12);
+}
+.dock {
+  position: relative;
+  margin: 4px auto 0;
+  width: min(96%, 460px);
+  border: 1px solid #ffffff42;
+  padding: 9px;
+  border-radius: 22px;
+  background: #0b291ee6;
+  box-shadow: 0 20px 40px #03191166;
+  gap: 4px;
+}
+.dock > div {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  animation: rise 0.38s var(--ease);
+}
+.dock small {
+  color: #deebbc;
+}
+.dock button,
+.pages button {
+  min-width: 40px;
+  border-radius: 14px;
+}
+.dock button:hover,
+.pause:hover {
+  background: #ffffff20;
+}
+.district button.start {
+  background: var(--accent-gold);
+  color: #0d291c;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 800;
+  min-height: 48px;
+  border-radius: 14px;
+}
+.start:hover {
+  transform: translateY(-2px);
+}
+.wizard {
+  width: min(92%, 430px);
+  border: none;
+  border-radius: 23px;
+  padding: 28px;
+  background: var(--card);
+  color: var(--ink-c);
+  box-shadow: 0 24px 80px #031d1666;
+}
+.wizard[open] {
+  animation: rise 0.4s var(--ease);
+}
+.wizard::backdrop {
+  background: #041e16bb;
+  backdrop-filter: blur(5px);
+}
+.wizard form {
+  display: grid;
+  gap: 14px;
+}
+.wizard form > button:first-child {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  width: 42px;
+}
+.wizard strong {
+  font-size: 30px;
+}
+.wizard form > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 12px;
+}
+.wizard input {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+}
+.car {
+  transform: translate(157px, 204px);
+}
+.car.second {
+  transform: translate(415px, 215px);
+}
+.metrics .wrap > div {
+  position: relative;
+}
+.metrics .metric-choice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  justify-content: end;
+  padding-right: 10%;
+  color: var(--muted);
+  z-index: 2;
+}
+.metrics .metric-choice svg {
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  box-shadow: none;
+  background: none;
+}
+.metric-choice:hover svg {
+  transform: translate(3px, -3px);
+}
+.metric-choice:hover ~ svg {
+  background: var(--accent-gold);
+  color: #143d29;
+}
+.filters {
+  flex-wrap: wrap;
+  margin: 18px 0 8px;
+}
+.filters button,
+.pages button {
+  font-size: 13px;
+  font-weight: 750;
+  padding: 8px 12px;
+  border-radius: 24px;
+  border: 1px solid var(--rule);
+}
+.filters button[aria-pressed="true"],
+.pages button:not(:disabled):hover {
+  background: var(--primary);
+  color: var(--canvas);
+}
+.pages {
+  justify-content: end;
+  margin-top: 16px;
+  font-size: 13px;
+  gap: 14px;
+}
+.pages button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.results,
+.phase > div {
+  animation: rise 0.42s var(--ease);
+}
+.scene .caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 9px;
+  padding: 100px 8% 7%;
+  background: linear-gradient(transparent, #0d291cf7);
+  color: #fff;
+  animation: rise 0.45s var(--ease);
+}
+.caption strong {
+  font-size: clamp(28px, 3vw, 45px);
+}
+.caption progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #e5c36a;
+}
+.phase {
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 0;
+}
+.phase > button {
+  width: 100%;
+  font-size: 20px;
+  justify-content: start;
+  gap: 24px;
+  font-weight: 750;
+  padding: 10px 0;
+}
+.phase span {
+  font: italic 26px Georgia;
+  color: var(--primary);
+}
+.phase svg {
+  margin-left: auto;
+  transition: transform 0.3s;
+}
+.phase button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.phase > div {
+  padding: 0 0 8px 50px;
+}
+.phase p {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.phase > div button {
+  font-weight: 750;
+  color: var(--primary);
+  padding: 0;
+}
+@keyframes drive {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  0% {
+    transform: translate(157px, 204px);
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(383px, 317px);
+  }
+}
+@keyframes return-trip {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  0% {
+    transform: translate(415px, 215px);
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(186px, 330px);
+  }
+}
+@keyframes beacon {
+  50% {
+    box-shadow:
+      0 0 0 9px #ffd47142,
+      -6px 7px 14px #08170966;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .car {
+    animation: drive 7s ease-in-out infinite;
+  }
+  .car.second {
+    animation: return-trip 7s -3.5s ease-in-out infinite;
+  }
+  .pin[aria-pressed="true"] {
+    animation: beacon 2s infinite;
+  }
+  .paused :is(.car, .pin),
+  .opening .district {
+    animation-play-state: paused;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .district .pause {
+    display: none;
+  }
+}
+@media (max-width: 1050px) {
+  .vista .wrap {
+    width: 92%;
+  }
+  .actions a {
+    font-size: 14px;
+    padding: 0 12px;
+  }
+  .dock b {
+    font-size: 14px;
+  }
+  .metrics .metric-choice {
+    padding-right: 4%;
+  }
+}
+@media (max-width: 820px) {
+  .vista .wrap {
+    display: block;
+    padding: 40px 0 30px;
+    width: 90%;
+  }
+  .district {
+    max-width: 490px;
+    margin: 0 auto;
+  }
+  .vista .lead h1 {
+    font-size: clamp(49px, 13vw, 80px);
+  }
+  .vista .lead p {
+    max-width: 100%;
+    margin-bottom: 20px;
+  }
+  .district-top {
+    margin-top: 4px;
+  }
+  .vista .lead h1 {
+    margin: 14px 0;
+  }
+  .replay {
+    margin-top: 4px;
+  }
+  .block-map {
+    margin: -5px auto 5px;
+  }
+  .district .pin {
+    width: 41px;
+    height: 41px;
+  }
+  .dock {
+    width: 100%;
+    padding: 7px;
+    gap: 1px;
+  }
+  .dock .start {
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+  .dock small {
+    font-size: 11px;
+  }
+  .dock b {
+    font-size: 13px;
+  }
+  .actions a {
+    font-size: 13px;
+  }
+  .metrics .metric-choice svg {
+    width: 14px;
+  }
+}
+@media (max-width: 420px) {
+  .metrics .metric-choice svg,
+  .dock .start svg {
+    display: none;
+  }
+  .metrics .wrap > div {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--rule);
+  }
+  .actions a {
+    padding: 0 7px;
+  }
+  .dock button {
+    min-width: 32px;
+  }
+  .dock > div {
+    overflow-wrap: anywhere;
+  }
+  .district .pin {
+    scale: 0.92;
+  }
+}

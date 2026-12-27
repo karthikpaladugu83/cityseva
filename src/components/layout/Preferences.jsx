@@ -1,18 +1,12 @@
-import {useEffect,useState} from "react";
+import {useEffect,useState,useSyncExternalStore} from "react";
 import {Moon,Sun,Monitor,Bell} from "lucide-react";
 import {android,native,changeAlerts} from "../../services/alerts";
 import {useLanguage} from "../../context/LanguageContext";
-const media=matchMedia("(prefers-color-scheme: dark)");
-function apply(){
- const mode=localStorage.getItem("theme")||"system";
- document.documentElement.dataset.theme=(mode==="system"?media.matches:mode==="dark")?"dark":"light";
-}
-apply();
-media.addEventListener("change",apply);
+import {getTheme,subscribeTheme,setTheme} from "../../styles/appearance";
 export default function Preferences(){
  const {t}=useLanguage();
- const [theme,setTheme]=useState(localStorage.getItem("theme")||"system");
- const [state,setState]=useState({});
+ const theme=useSyncExternalStore(subscribeTheme,getTheme);
+ const [state,setState]=useState({enabled:false});
  const [note,setNote]=useState("");
  useEffect(()=>{
    if(!android)return;
@@ -29,8 +23,8 @@ export default function Preferences(){
  }
  return <section className="prefs">
  <b>{t("appearance")}</b>
- <div>{[["system",Monitor],["light",Sun],["dark",Moon]].map(([key,Icon])=>
- <button key={key} aria-pressed={theme===key} onClick={()=>{localStorage.setItem("theme",key);setTheme(key);apply()}}><Icon size={18}/>{t(key)}</button>)}</div>
+ <div>{Object.entries({system:Monitor,light:Sun,dark:Moon}).map(([key,Icon])=>
+ <button key={key} aria-pressed={theme===key} onClick={()=>setTheme(key)}><Icon size={18}/>{t(key)}</button>)}</div>
  {android && <><button role="switch" aria-checked={!!state.enabled} onClick={toggle}><Bell size={17}/>{t("alerts")}<i/></button>
  <small>{t(note || (state.enabled?"alertsOn":"alertsOff"))}</small></>}
  </section>

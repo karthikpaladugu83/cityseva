@@ -2,7 +2,7 @@ import Recovery from "./Recovery";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../services/firebase"; // adjust path if your auth export lives elsewhere
+import { auth } from "../../services/auth"; // adjust path if your auth export lives elsewhere
 import { useLanguage } from "../../context/LanguageContext";
 
 const COPY = {
@@ -149,9 +149,9 @@ export default function StaffLoginModal({ isOpen, onClose }) {
         </div>
 
         {error && (
-          <div
+          <div role="alert"
             style={{
-              background: "#FBEAE8",
+              background: "var(--error-panel, #FBEAE8)",
               color: "#9B2226",
               borderRadius: 8,
               padding: "9px 12px",

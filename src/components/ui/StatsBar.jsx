@@ -6,7 +6,7 @@ export default function StatsBar({
   inProgress = 0,
   resolved = 0,
   loading = false,
-  labels = {},
+  labels = /** @type {Record<string,string>} */ ({}),
 }) {
   const items = [
     {

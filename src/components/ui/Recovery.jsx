@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {sendPasswordResetEmail} from "firebase/auth";
-import {auth} from "../../services/firebase";
+import {auth} from "../../services/auth";
 import {useLanguage} from "../../context/LanguageContext";
 
 export default function Recovery({email}) {

@@ -2,12 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/webp" href="/garden.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>cityseva</title>
+    <link rel="preload" as="image" imagesrcset="./charminar-768.webp 768w, ./charminar-1680.webp 1680w" imagesizes="100vw" />
+    <title>CitySeva · Municipal Services</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div role="status" style="position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#fcfbf7;color:#143d29;font:700 32px system-ui"><img width="94" height="94" src="/garden.webp" alt="">CitySeva</div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
+

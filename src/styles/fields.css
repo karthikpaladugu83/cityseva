@@ -1,0 +1,111 @@
+:root {
+  color-scheme: light;
+  --field-bg: #fffefb;
+  --field-fg: #142f23;
+  --field-hint: #50645a;
+  --field-edge: #808f84;
+  --field-focus: #146346;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --field-bg: #10231d;
+  --field-fg: #f3fbf6;
+  --field-hint: #b2c9be;
+  --field-edge: #719987;
+  --field-focus: var(--color-gold-light);
+  --error-panel: #512a2a;
+  background: var(--night);
+  color:var(--fg);
+}
+/* Pair text, caret and native options with their surface, including mobile overrides. */
+:root[data-theme] :is(.city-shell,.officer,.wizard,.staff-overlay)
+:is(select,textarea,input:not([type=checkbox],[type=radio],[type=hidden],[type=file],[type=range],[type=submit],[type=button])) {
+  color:var(--field-fg)!important;
+  background-color:var(--field-bg)!important;
+  border:1px solid var(--field-edge)!important;
+  caret-color:var(--field-fg);
+  opacity:1;
+}
+:root[data-theme] :is(input,textarea)::placeholder {
+  color:var(--field-hint)!important;
+  opacity:1;
+}
+:root[data-theme] select :is(option,optgroup) {
+  background:var(--field-bg);
+  color:var(--field-fg);
+}
+:root[data-theme] :is(input,textarea,select):focus-visible {
+  outline:2px solid var(--field-focus)!important;
+  outline-offset:2px;
+}
+:root[data-theme] :is(input,textarea,select):autofill {
+  -webkit-text-fill-color:var(--field-fg);
+  box-shadow:0 0 0 1000px var(--field-bg) inset!important;
+}
+:root[data-theme] :is(input,textarea,select):disabled {
+  cursor:not-allowed;
+  -webkit-text-fill-color:var(--field-hint);
+}
+:root[data-theme] .city-shell header select {
+  padding-inline:8px!important;
+  border-radius:10px!important;
+}
+:root[data-theme] :is(.civic .lookup form,.city-shell .wizard form>div) {
+  background:var(--field-bg)!important;
+  color:var(--field-fg)!important;
+  border:1px solid var(--field-edge)!important;
+}
+:root[data-theme] .city-shell .civic :is(.wizard,.lookup) form input {
+  border:0!important;
+  background:transparent!important;
+  color:var(--field-fg)!important;
+}
+:root[data-theme] .city-shell .civic :is(.wizard,.lookup) form input:focus-visible {
+  outline-offset:0;
+}
+:root[data-theme=dark] .city-shell .staff-overlay>div>div:first-child button {
+  color:var(--fg)!important;
+  background:var(--raised)!important;
+  border-radius:12px;
+  min-width:44px; padding-inline:12px;
+  height:44px;
+}
+:root[data-theme=dark] .city-shell .staff-overlay [role=alert] {
+  color:#ffe2dd!important;
+  background:var(--error-panel)!important;
+}
+:root[data-theme=dark] :is(.staff-overlay,.officer,.city-shell .motion-page) button[type=submit]:not(.leaflet-container *) {
+  background:var(--accent)!important;
+  color:#103421!important;
+}
+:root[data-theme=dark] .staff-overlay .recover button,
+:root[data-theme=dark] .city-shell header a[href="#/authority/profile"] {
+  background:var(--raised)!important;
+  color:var(--fg)!important;
+}
+:root[data-theme=dark] .city-shell .motion-page .lookup button,
+:root[data-theme=dark] .city-shell .motion-page .wizard .start {
+  background:var(--accent-gold)!important;
+  color:var(--color-forest-dark)!important;
+}
+:root[data-theme=dark] .city-shell .wordmark img{
+  background:var(--color-paper);
+  padding:2px;
+  border-radius:12px;
+}
+:root[data-theme=dark] .city-shell .motion-page .civic .metrics strong{color:var(--fg)!important}
+:root[data-theme=dark] .city-shell .motion-page .civic .dock b{color:var(--color-paper)!important}
+:root[data-theme=dark] .city-shell .motion-page .civic .wizard strong{color:var(--fg)!important}
+:root[data-theme=dark] .city-shell .motion-page .civic .filters button[aria-pressed=true]{background:var(--accent);color:#103421}
+:root[data-theme=dark] .city-shell .motion-page .civic .services a:hover{border-color:var(--field-edge)}
+@media(max-width:900px){
+  :root[data-theme] .city-shell header select{padding-inline:3px!important;font-size:12px!important;max-width:76px}
+}
+@media(max-width:360px){
+  :root[data-theme] .city-shell header select{max-width:61px}
+}
+
+:root[data-theme=dark] .city-shell>div>header button span[style] {color:inherit!important}
+@media(max-width:900px){
+ :root[data-theme] .city-shell>div>header>div:last-child>button:last-child {width:44px; min-width:44px; height:44px}
+}

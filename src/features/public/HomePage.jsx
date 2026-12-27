@@ -1,21 +1,21 @@
-import PhoneHome from "../../components/layout/PhoneHome";
+import CityModel from "./CityModel";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+
+import { CardContainer } from "../../components/ui/CardContainer";
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppShell from "../../components/layout/AppShell";
-import StatsBar from "../../components/ui/StatsBar";
 import { useLanguage } from "../../context/LanguageContext";
-import { subscribeComplaints } from "../../services/complaints";
 import { STATUS_LABELS } from "../../constants/statuses";
-
 const CATEGORY_CARDS = [
-  { id: "roads", labelKey: "catRoads", icon: "🚧", tint: "#F3E8D2" },
-  { id: "garbage", labelKey: "catGarbage", icon: "🗑", tint: "#E4EFE8" },
-  { id: "streetlights", labelKey: "catStreetlights", icon: "💡", tint: "#F8EED8" },
-  { id: "drainage", labelKey: "catDrainage", icon: "🌊", tint: "#E2EEF2" },
-  { id: "water", labelKey: "catWater", icon: "💧", tint: "#E6EFEA" },
-  { id: "others", labelKey: "catOthers", icon: "•••", tint: "#EFECE4" },
+  { id: "roads", labelKey: "catRoads" },
+  { id: "garbage", labelKey: "catGarbage" },
+  { id: "streetlights", labelKey: "catStreetlights" },
+  { id: "drainage", labelKey: "catDrainage" },
+  { id: "water", labelKey: "catWater" },
+  { id: "others", labelKey: "catOthers" },
 ];
-
 const HOW_IT_WORKS = [
   { step: "1", titleKey: "step1Title", descKey: "step1Desc" },
   { step: "2", titleKey: "step2Title", descKey: "step2Desc" },
@@ -23,7 +23,6 @@ const HOW_IT_WORKS = [
   { step: "4", titleKey: "step4Title", descKey: "step4Desc" },
   { step: "5", titleKey: "step5Title", descKey: "step5Desc" },
 ];
-
 const STATUS_KEY_MAP = {
   pending: "statusPending",
   assigned: "statusAssigned",
@@ -31,79 +30,173 @@ const STATUS_KEY_MAP = {
   resolved: "statusResolved",
   reopened: "statusReopened",
 };
-
-function CitySkylineIllustration() {
+import {
+  RotateCcw,
+  Construction,
+  Trash2,
+  Lightbulb,
+  Waves,
+  Droplets,
+  MapPin,
+  ArrowUpRight,
+  ArrowDown,
+  ArrowRight,
+  Search,
+  Plus,
+  MapPinned,
+  ClipboardList,
+  Clock3,
+  LoaderCircle,
+  CircleCheck,
+} from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { BlurFade } from "../../components/ui/BlurFade";
+const icons = [Construction, Trash2, Lightbulb, Waves, Droplets, MapPin];
+const measures = [ClipboardList, Clock3, LoaderCircle, CircleCheck];
+const recent = { en: "Latest reports", te: "తాజా ఫిర్యాదులు", hi: "हाल की शिकायतें" };
+function Intro({ tag, lang, replay }) {
+  const reduced = useReducedMotion();
+  const [show, set] = useState(() => {
+    try {
+      return (
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        (replay || !sessionStorage.getItem("city-intro"))
+      );
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (!show) return;
+    try {
+      sessionStorage.setItem("city-intro", "1");
+    } catch {
+      /* private window */
+    }
+    const stage = document.querySelector(".city-shell");
+    stage.classList.add("opening");
+    if (replay)
+      for (const animation of stage.getAnimations({ subtree: true })) {
+        if (
+          animation instanceof CSSAnimation &&
+          [
+            "drop",
+            "mask",
+            "rise",
+            "photo-pan",
+            "stat-in",
+            "light-pass",
+            "prompt",
+          ].includes(animation.animationName)
+        )
+          animation.currentTime = 0;
+      }
+    const start = setTimeout(() => stage.classList.remove("opening"), 1500);
+    const id = setTimeout(() => set(false), 2200);
+    const skip = (e) => {
+      if (e.key === "Escape" || e.key === "Tab") set(false);
+    };
+    window.addEventListener("keydown", skip);
+    return () => {
+      stage.classList.remove("opening");
+      clearTimeout(start);
+      clearTimeout(id);
+      window.removeEventListener("keydown", skip);
+    };
+  }, [show, replay]);
+  return show && !reduced
+    ? createPortal(
+        <div className="welcome">
+          <img src="./garden.webp" alt="" />
+          <strong>CitySeva</strong>
+          <span>{tag}</span>
+          <button onClick={() => set(false)}>
+            {{ en: "Skip intro", hi: "आगे बढ़ें", te: "దాటవేయి" }[lang]} →
+          </button>
+        </div>,
+        document.body,
+      )
+    : null;
+}
+// Adapted from Aceternity UI card-hover-effect installed with shadcn.
+function Services({ counts, loading, t }) {
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const reduced = useReducedMotion();
   return (
-    <svg
-      viewBox="0 0 540 240"
-      aria-hidden="true"
-      style={{ width: "100%", maxWidth: 520, height: "auto", display: "block" }}
-    >
-      {/* Sky & ground */}
-      <rect x="0" y="198" width="540" height="42" rx="8" fill="#88B59E" opacity="0.35" />
-      <path d="M0 206 Q150 192 310 206 T540 202 L540 240 L0 240 Z" fill="#2D6A4F" opacity="0.22" />
-
-      {/* Left civic tower */}
-      <rect x="44" y="96" width="58" height="106" rx="4" fill="#A7C9B8" />
-      <rect x="56" y="112" width="10" height="14" rx="2" fill="#F8F6F0" />
-      <rect x="78" y="112" width="10" height="14" rx="2" fill="#F8F6F0" />
-      <rect x="56" y="138" width="10" height="14" rx="2" fill="#F8F6F0" />
-      <rect x="78" y="138" width="10" height="14" rx="2" fill="#F8F6F0" />
-
-      {/* Bridge span */}
-      <path d="M96 162 Q175 110 258 162" fill="none" stroke="#4F7D68" strokeWidth="5" />
-      <line x1="138" y1="142" x2="138" y2="198" stroke="#4F7D68" strokeWidth="3" />
-      <line x1="176" y1="132" x2="176" y2="198" stroke="#4F7D68" strokeWidth="3" />
-      <line x1="216" y1="142" x2="216" y2="198" stroke="#4F7D68" strokeWidth="3" />
-
-      {/* Arch monument */}
-      <path
-        d="M292 200 L292 104 Q342 66 392 104 L392 200 L368 200 L368 136 Q342 114 316 136 L316 200 Z"
-        fill="#D4A373"
-        opacity="0.85"
-      />
-      <rect x="284" y="96" width="116" height="10" rx="3" fill="#B07D4F" />
-
-      {/* Right buildings */}
-      <rect x="412" y="116" width="44" height="86" rx="4" fill="#74A58E" />
-      <rect x="466" y="84" width="46" height="118" rx="4" fill="#40916C" />
-
-      {/* Bus accent */}
-      <rect x="190" y="176" width="46" height="18" rx="4" fill="#E9C46A" />
-      <circle cx="201" cy="196" r="4.5" fill="#164030" />
-      <circle cx="225" cy="196" r="4.5" fill="#164030" />
-    </svg>
+    <div className="services">
+      {CATEGORY_CARDS.map(({ id, labelKey }, idx) => {
+        const Icon = icons[idx];
+        return (
+          <CardContainer index={idx} key={id}>
+            <Link
+              to={"/citizen?category=" + id}
+              onFocus={() => setHoveredIndex(idx)}
+              onBlur={() => setHoveredIndex(null)}
+              onMouseEnter={() => setHoveredIndex(idx)}
+              onMouseLeave={() => setHoveredIndex(null)}
+            >
+              <AnimatePresence>
+                {!reduced && hoveredIndex === idx && (
+                  <motion.span
+                    className="highlight"
+                    layoutId="hoverBackground"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.22 }}
+                  />
+                )}
+              </AnimatePresence>
+              <Icon />
+              <ArrowUpRight size={18} />
+              <b>{t(labelKey)}</b>
+              <small>
+                {loading ? "…" : counts[id] || 0} {t("reports")}
+              </small>
+            </Link>
+          </CardContainer>
+        );
+      })}
+    </div>
   );
 }
-
 export default function HomePage() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const [filter, filterBy] = useState("total");
+  const [page, setPage] = useState(0);
+  const [stage, setStage] = useState(0);
+  const [replay, setReplay] = useState(0);
+  const { lang, t } = useLanguage();
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [trackRef, setTrackRef] = useState("");
-
   useEffect(() => {
-    const unsubscribe = subscribeComplaints(
-      (items) => {
-        setComplaints(items);
-        setLoading(false);
-      },
-      { status: "all" }
-    );
-    return () => unsubscribe();
+    let active = true,
+      unsubscribe;
+    import("../../services/complaints").then(({ subscribeComplaints }) => {
+      if (!active) return;
+      unsubscribe = subscribeComplaints(
+        (items) => {
+          setComplaints(items);
+          setLoading(false);
+        },
+        { status: "all" },
+      );
+    });
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
-
   const stats = useMemo(() => {
     const total = complaints.length;
     const pending = complaints.filter((c) => c.status === "pending").length;
     const inProgress = complaints.filter(
-      (c) => c.status === "assigned" || c.status === "in_progress"
+      (c) => c.status === "assigned" || c.status === "in_progress",
     ).length;
     const resolved = complaints.filter((c) => c.status === "resolved").length;
     return { total, pending, inProgress, resolved };
   }, [complaints]);
-
   const categoryCounts = useMemo(() => {
     const map = {};
     for (const item of complaints) {
@@ -112,368 +205,254 @@ export default function HomePage() {
     }
     return map;
   }, [complaints]);
-
+  const filtered = complaints.filter(
+    (c) =>
+      filter === "total" ||
+      (filter === "inProgress"
+        ? ["in_progress", "assigned"].includes(c.status)
+        : c.status === filter),
+  );
+  const current = Math.min(
+    page,
+    Math.max(0, Math.ceil(filtered.length / 3) - 1),
+  );
+  function chooseFilter(key, scroll = false) {
+    filterBy(key);
+    setPage(0);
+    if (scroll) {
+      const target = document.getElementById("report-browser");
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "center" });
+    }
+  }
   function handleTrackSubmit(e) {
     e.preventDefault();
     const clean = trackRef.trim();
     navigate(clean ? `/track?ref=${encodeURIComponent(clean)}` : "/track");
   }
-
   function getLocalizedStatus(status) {
     const key = STATUS_KEY_MAP[status];
     if (key) return t(key);
     return STATUS_LABELS[status] || status;
   }
-
   return (
     <AppShell title={t("home")}>
-      <PhoneHome stats={stats} items={complaints} categories={CATEGORY_CARDS} counts={categoryCounts} loading={loading} status={getLocalizedStatus} submit={handleTrackSubmit} value={trackRef} setValue={setTrackRef}/>
-      <div className="desktop-home" style={{ maxWidth: 1180, margin: "0 auto", padding: "24px 28px 32px" }}>
-        {/* Hero Card */}
-        <section
-          style={{
-            background: "linear-gradient(115deg, #F6EFE0 0%, #EFE5D1 52%, #DCECE4 100%)",
-            borderRadius: 20,
-            padding: "clamp(18px, 5vw, 36px) clamp(16px, 5vw, 40px) 52px",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
-            alignItems: "center",
-            gap: 24,
-            border: "1px solid #E7DEC9",
-          }}
-        >
-          <div>
-            <div className="cs-eyebrow" style={{ marginBottom: 12 }}>
-              {t("portalKicker")}
-            </div>
-
-            <h1
-              style={{
-                margin: "0 0 12px",
-                fontSize: "clamp(34px, 4.6vw, 52px)",
-                lineHeight: 1.05,
-                fontFamily: "var(--font-serif)",
-                color: "#14261E",
-              }}
-            >
-              {t("heroTitle1")}
-              <br />
-              {t("heroTitle2")}
-            </h1>
-
-            <p
-              style={{
-                margin: "0 0 24px",
-                fontSize: 15,
-                color: "#43534B",
-                maxWidth: 440,
-                lineHeight: 1.55,
-              }}
-            >
-              {t("heroSubtitle")}
-            </p>
-
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-              <Link
-                to="/citizen"
-                className="cs-btn-primary"
-                style={{
-                  textDecoration: "none",
-                  padding: "11px 20px",
-                  borderRadius: 10,
-                  fontSize: 14,
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
+      <Intro key={replay} replay={replay} tag={t("tagline")} lang={lang} />
+      <article className="civic" lang={lang}>
+        <section className="vista">
+          <picture>
+            <img
+              src="./charminar-1680.webp"
+              srcSet="./charminar-768.webp 768w, ./charminar-1680.webp 1680w"
+              sizes="100vw"
+              fetchPriority="high"
+              alt="Charminar in Hyderabad at dusk"
+            />
+          </picture>
+          <div className="wrap">
+            <div className="lead">
+              <div className="eyebrow">
+                {t("portalKicker").replace(/^—\s*/, "")}
+              </div>
+              <h1>
+                <span>
+                  <i>{t("heroTitle1")}</i>
+                </span>
+                <span>
+                  <i>{t("heroTitle2")}</i>
+                </span>
+              </h1>
+              <p>{t("heroSubtitle")}</p>
+              <div className="actions">
+                <Link to="/citizen">
+                  <Plus size={21} />
+                  {t("reportIssue")}
+                </Link>
+                <Link to="/track">
+                  <Search size={18} />
+                  {t("trackComplaint")}
+                </Link>
+              </div>
+              <button
+                className="replay"
+                onClick={() => {
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                  setReplay((n) => n + 1);
                 }}
               >
-                <span>⊕</span>
-                <span>{t("reportIssue")}</span>
-              </Link>
-
-              <Link
-                to="/track"
-                style={{
-                  background: "#FFFFFF",
-                  color: "#164030",
-                  textDecoration: "none",
-                  padding: "11px 20px",
-                  borderRadius: 10,
-                  fontWeight: 600,
-                  fontSize: 14,
-                  border: "1px solid #D6CFC0",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                }}
-              >
-                <span>🔍</span>
-                <span>{t("trackComplaint")}</span>
-              </Link>
+                <RotateCcw size={15} />
+                {{ en: "Replay intro", te: "మళ్లీ చూడండి", hi: "फिर से देखें" }[lang]}
+              </button>
             </div>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
-            <CitySkylineIllustration />
+            <CityModel counts={categoryCounts} loading={loading} />{" "}
+            <button
+              className="down"
+              aria-label={t("exploreCategory")}
+              onClick={() =>
+                document.querySelector(".metrics").scrollIntoView()
+              }
+            >
+              <ArrowDown size={18} />
+            </button>
           </div>
         </section>
-
-        {/* Floating KPI Strip */}
-        <div style={{ marginTop: -28, position: "relative", zIndex: 2, padding: "0 12px" }}>
-          <StatsBar
-            loading={loading}
-            total={stats.total}
-            pending={stats.pending}
-            inProgress={stats.inProgress}
-            resolved={stats.resolved}
-            labels={{
-              total: t("totalIssues"),
-              pending: t("pending"),
-              inProgress: t("inProgress"),
-              resolved: t("resolved"),
-            }}
-          />
-        </div>
-
-        {/* Explore by Category */}
-        <section style={{ marginTop: 34 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "baseline",
-              marginBottom: 16,
-              gap: 12,
-              flexWrap: "wrap",
-            }}
-          >
-            <h2
-              style={{
-                margin: 0,
-                fontSize: 22,
-                fontFamily: "var(--font-serif)",
-                color: "#14261E",
-              }}
-            >
-              {t("exploreCategory")}
-            </h2>
-
-            <Link
-              to="/map"
-              style={{
-                color: "#1B4D38",
-                textDecoration: "none",
-                fontSize: 14,
-                fontWeight: 600,
-              }}
-            >
-              🗺 {t("viewIssueMap")}
-            </Link>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 165px), 1fr))",
-              gap: 14,
-            }}
-          >
-            {CATEGORY_CARDS.map((cat) => {
-              const count = categoryCounts[cat.id] || 0;
+        <div className="metrics" aria-busy={loading}>
+          <div className="wrap">
+            {Object.entries(stats).map(([key, n], i) => {
+              const Icon = measures[i];
               return (
-                <Link
-                  key={cat.id}
-                  to={`/citizen?category=${encodeURIComponent(cat.id)}`}
-                  className="cs-gloss-card"
-                  style={{
-                    padding: 16,
-                    textDecoration: "none",
-                    color: "inherit",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    minHeight: 136,
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                    <div
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 10,
-                        background: cat.tint,
-                        display: "grid",
-                        placeItems: "center",
-                        fontSize: 18,
-                      }}
-                    >
-                      {cat.icon}
-                    </div>
-                    <span style={{ color: "#6B7A72", fontSize: 14 }}>↗</span>
-                  </div>
-
-                  <div style={{ marginTop: 18 }}>
-                    <div style={{ fontWeight: 700, fontSize: 15, color: "#14261E" }}>
-                      {t(cat.labelKey)}
-                    </div>
-                    <div style={{ fontSize: 12, color: "#6B7A72", marginTop: 3 }}>
-                      {loading ? "..." : `${count} ${t("reports")}`}
-                    </div>
-                  </div>
-                </Link>
+                <div key={key} style={{ animationDelay: 0.12 + i * 0.1 + "s" }}>
+                  <button
+                    className="metric-choice"
+                    aria-label={t(key === "total" ? "totalIssues" : key)}
+                    onClick={() => chooseFilter(key, true)}
+                  >
+                    <ArrowUpRight size={16} />
+                  </button>
+                  <Icon />
+                  <strong>{loading ? "…" : n}</strong>
+                  <span>{t(key === "total" ? "totalIssues" : key)}</span>
+                </div>
               );
             })}
           </div>
-        </section>
-
-        {/* Track a Complaint Card */}
-        <section
-          className="cs-gloss-card"
-          style={{
-            marginTop: 28,
-            padding: "24px 28px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 20,
-            flexWrap: "wrap",
-          }}
-        >
-          <div>
-            <h3
-              style={{
-                margin: "0 0 4px",
-                fontSize: 22,
-                fontFamily: "var(--font-serif)",
-                color: "#14261E",
-              }}
-            >
-              {t("trackComplaint")}
-            </h3>
-            <p style={{ margin: 0, fontSize: 14, color: "#5C6B63" }}>
-              {t("trackSubtitle")}
-            </p>
-          </div>
-
-          <form
-            onSubmit={handleTrackSubmit}
-            style={{ display: "flex", gap: 10, flex: "1 1 320px", maxWidth: 460 }}
-          >
-            <input
-              value={trackRef}
-              onChange={(e) => setTrackRef(e.target.value)}
-              placeholder="CS-..."
-              style={{
-                flex: 1,
-                padding: "11px 14px",
-                borderRadius: 10,
-                border: "1px solid #D6CFC0",
-                fontSize: 14,
-              }}
-            />
-            <button
-              type="submit"
-              className="cs-btn-primary"
-              style={{
-                borderRadius: 10,
-                padding: "0 18px",
-                fontSize: 14,
-              }}
-            >
-              🔍 {t("search")}
-            </button>
-          </form>
-        </section>
-
-        {/* Recent Reports */}
-        <section style={{ marginTop: 28 }}>
-          {loading ? (
-            <div style={{ color: "#5C6B63", fontSize: 14 }}>{t("loadingReports")}</div>
-          ) : complaints.length === 0 ? (
-            <div style={{ color: "#5C6B63", fontSize: 14 }}>{t("noReportsYet")}</div>
-          ) : (
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
-                gap: 14,
-              }}
-            >
-              {complaints.slice(0, 3).map((item) => (
-                <Link
-                  key={item.id}
-                  to={`/track?ref=${encodeURIComponent(item.refNumber || "")}`}
-                  className="cs-gloss-card"
-                  style={{
-                    padding: 16,
-                    textDecoration: "none",
-                    color: "inherit",
-                  }}
-                >
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#1B4D38" }}>
-                    {item.refNumber} • {getLocalizedStatus(item.status)}
-                  </div>
-                  <div style={{ fontWeight: 700, marginTop: 4, color: "#14261E" }}>
-                    {item.title}
-                  </div>
-                  <div style={{ fontSize: 12, color: "#6B7A72", marginTop: 4 }}>
-                    {item.wardId} {item.locationLabel ? `• ${item.locationLabel}` : ""}
-                  </div>
-                </Link>
+        </div>
+        <div className="wrap">
+          <BlurFade className="part">
+            <div className="sectionline">
+              <h2>{t("exploreCategory")}</h2>
+              <Link to="/map">
+                <MapPinned size={19} />
+                {t("viewIssueMap")}
+              </Link>
+            </div>
+            <Services counts={categoryCounts} loading={loading} t={t} />
+          </BlurFade>
+          <BlurFade className="split part">
+            <div className="lookup">
+              <h2>{t("trackComplaint")}</h2>
+              <p>{t("trackSubtitle")}</p>
+              <form onSubmit={handleTrackSubmit}>
+                <input
+                  aria-label={t("trackComplaint")}
+                  placeholder={t("trackPlaceholder")}
+                  value={trackRef}
+                  onChange={(e) => setTrackRef(e.target.value)}
+                />
+                <button aria-label={t("search")}>
+                  <ArrowRight />
+                </button>
+              </form>
+            </div>
+            <div className="reports" id="report-browser" tabIndex={-1}>
+              <h2>{recent[lang]}</h2>
+              <div className="filters">
+                {Object.keys(stats).map((key) => (
+                  <button
+                    key={key}
+                    aria-pressed={filter === key}
+                    onClick={() => chooseFilter(key)}
+                  >
+                    {t(key === "total" ? "totalIssues" : key)} ·{" "}
+                    {loading ? "…" : stats[key]}
+                  </button>
+                ))}
+              </div>
+              <div
+                className="results"
+                aria-live="polite"
+                key={filter + current}
+              >
+                {filtered.slice(current * 3, current * 3 + 3).map((item) => (
+                  <Link
+                    key={item.id}
+                    to={
+                      "/track?ref=" + encodeURIComponent(item.refNumber || "")
+                    }
+                  >
+                    <div>
+                      <small>
+                        {item.refNumber} · {getLocalizedStatus(item.status)}
+                      </small>
+                      <b>{item.title}</b>
+                      <small>
+                        {item.wardId} {item.locationLabel}
+                      </small>
+                    </div>
+                    <ArrowUpRight />
+                  </Link>
+                ))}
+                {!filtered.length && (
+                  <p>{t(loading ? "loadingReports" : "noReportsYet")}</p>
+                )}
+              </div>
+              {filtered.length > 3 && (
+                <div className="pages">
+                  <button
+                    aria-label="Previous reports"
+                    disabled={!current}
+                    onClick={() => setPage(current - 1)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  {current + 1} / {Math.ceil(filtered.length / 3)}
+                  <button
+                    aria-label="Next reports"
+                    disabled={(current + 1) * 3 >= filtered.length}
+                    onClick={() => setPage(current + 1)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+              )}
+            </div>
+          </BlurFade>
+          <section className="split part story">
+            <BlurFade className="scene">
+              <img
+                loading="lazy"
+                width="840"
+                height="640"
+                src="./market.webp"
+                alt="Shops and traffic along a Hyderabad market street"
+              />
+              <div className="caption" key={stage}>
+                <span>0{stage + 1} / 05</span>
+                <strong>{t(HOW_IT_WORKS[stage].titleKey)}</strong>
+                <progress
+                  value={stage + 1}
+                  max="5"
+                  aria-label={t("howItWorks")}
+                />
+              </div>
+            </BlurFade>
+            <div>
+              <h2>{t("howItWorks")}</h2>
+              {HOW_IT_WORKS.map(({ step, titleKey, descKey }, i) => (
+                <div className="phase" key={step}>
+                  <button
+                    aria-expanded={stage === i}
+                    onClick={() => setStage(i)}
+                  >
+                    <span>0{step}</span>
+                    {t(titleKey)}
+                    <ChevronDown />
+                  </button>
+                  {stage === i && (
+                    <div>
+                      <p>{t(descKey)}</p>
+                      <button onClick={() => setStage((i + 1) % 5)}>
+                        {t(HOW_IT_WORKS[(i + 1) % 5].titleKey)}{" "}
+                        <ArrowRight size={16} />
+                      </button>
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
-          )}
-        </section>
-
-        <hr className="cs-divider" style={{ marginTop: 32 }} />
-
-        {/* How It Works */}
-        <section style={{ marginTop: 24 }}>
-          <h2
-            style={{
-              margin: "0 0 18px",
-              fontSize: 22,
-              fontFamily: "var(--font-serif)",
-              color: "#14261E",
-            }}
-          >
-            {t("howItWorks")}
-          </h2>
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 170px), 1fr))",
-              gap: 18,
-            }}
-          >
-            {HOW_IT_WORKS.map((item) => (
-              <div key={item.step}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-                  <span
-                    style={{
-                      width: 28,
-                      height: 28,
-                      borderRadius: "50%",
-                      background: "#E2EFE8",
-                      color: "#1B4D38",
-                      fontWeight: 700,
-                      fontSize: 13,
-                      display: "grid",
-                      placeItems: "center",
-                    }}
-                  >
-                    {item.step}
-                  </span>
-                  <strong style={{ fontSize: 15, color: "#14261E" }}>{t(item.titleKey)}</strong>
-                </div>
-                <p style={{ margin: 0, fontSize: 13, color: "#5C6B63", lineHeight: 1.5 }}>
-                  {t(item.descKey)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+          </section>
+        </div>
+      </article>
     </AppShell>
   );
 }

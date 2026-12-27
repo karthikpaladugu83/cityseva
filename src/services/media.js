@@ -25,7 +25,7 @@ export function fileToCompressedDataUrl(file, maxWidth = 900, quality = 0.72) {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         resolve(canvas.toDataURL("image/jpeg", quality));
       };
-      img.src = reader.result;
+      img.src = /** @type {string} */ (reader.result);
     };
     reader.readAsDataURL(file);
   });

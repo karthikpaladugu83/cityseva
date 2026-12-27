@@ -16,6 +16,7 @@ import { STATUSES } from "../constants/statuses";
 const COMPLAINTS_COL = "complaints";
 
 export function subscribeComplaints(onData, filters = {}) {
+  /** @type {import("firebase/firestore").QueryConstraint[]} */
   const constraints = [orderBy("createdAt", "desc")];
 
   if (filters.status && filters.status !== "all") {

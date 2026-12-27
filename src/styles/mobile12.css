@@ -38,9 +38,7 @@
 [data-theme=dark] .city-shell header :is(select,button){color:var(--fg)!important}
 [data-theme=dark] .city-shell header button[aria-label="Open navigation menu"],
 [data-theme=dark] .guide>div:first-child button{background:var(--raised)!important}
-[data-theme=dark] .motion-page :is(div,section,form,article,button,a,span)[style*="background"]:not(.leaflet-container):not(.leaflet-container *):not(.tiles span){background:var(--surface)!important;color:var(--fg)!important;border-color:var(--edge)!important}
-[data-theme=dark] :is(.city-shell,.officer) :is(textarea,select,input:not([type=checkbox])):not(header select){background:var(--raised)!important;color:var(--fg)!important;border-color:var(--edge)!important}
-[data-theme=dark] :is(.city-shell,.officer) :is(input,textarea)::placeholder{color:#afc3ba}
+[data-theme=dark] .motion-page :is(div,section,form,article,a,span)[style*="background"]:not(.leaflet-container):not(.leaflet-container *):not(.tiles span):not(.civic *){background:var(--surface)!important;color:var(--fg)!important;border-color:var(--edge)!important}
 [data-theme=dark] .motion-page :is(button[style],.camera-action,label:has(input[type=file])):not(.leaflet-container *){background:#27523f!important;color:#e5faee!important;border-color:#58866d!important}
 [data-theme=dark] .motion-page button[type=submit][style], [data-theme=dark] .mobile-tabs a[aria-current] span{background:var(--accent)!important;color:#0c3d2c!important}
 [data-theme=dark] .mobile-tabs a[aria-current]{color:var(--accent)!important}

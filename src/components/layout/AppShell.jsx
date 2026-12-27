@@ -4,7 +4,7 @@ import MobileTabs from "./MobileTabs";
 import { useEffect, useState } from "react";
 import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "../../services/firebase";
+import { auth } from "../../services/auth";
 import { LANGUAGES, useLanguage } from "../../context/LanguageContext";
 import StaffLoginModal from "../ui/StaffLoginModal";
 import UpenIcon from "../ui/UpenIcon";
@@ -39,7 +39,7 @@ export default function AppShell({ title = "Home", children }) {
   const [showStaffModal, setShowStaffModal] = useState(false);
   const [staffUser, setStaffUser] = useState(() => auth.currentUser);
   const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth <= 900 : false
+    typeof window !== "undefined" ? window.innerWidth <= 900 : false,
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -61,8 +61,19 @@ export default function AppShell({ title = "Home", children }) {
   }, []);
 
   useEffect(() => {
-    if (isMobile) setDrawerOpen(false);
-  }, [location.pathname, isMobile]);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [location.pathname]);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const trigger = document.activeElement;
+    const close = document.querySelector(".city-shell aside button");
+    if (close instanceof HTMLElement) close.focus();
+    return () => {
+      requestAnimationFrame(() => {
+        if (trigger instanceof HTMLElement) trigger.focus();
+      });
+    };
+  }, [drawerOpen]);
 
   const [help, setHelp] = useState(false);
   useEffect(() => {
@@ -116,7 +127,7 @@ export default function AppShell({ title = "Home", children }) {
       }}
     >
       {/* Mobile Backdrop Overlay */}
-      {isMobile && drawerOpen && (
+      {drawerOpen && (
         <div
           onClick={() => setDrawerOpen(false)}
           aria-hidden="true"
@@ -132,9 +143,9 @@ export default function AppShell({ title = "Home", children }) {
 
       {/* Forest Green Sidebar (Sticky on Desktop, Slide-over Drawer on Mobile) */}
       <aside
-        inert={isMobile && !drawerOpen}
+        inert={!drawerOpen}
         style={{
-          width: isMobile ? 260 : 228,
+          width: 290,
           background: "#164030",
           color: "#F8F6F0",
           display: "flex",
@@ -142,7 +153,7 @@ export default function AppShell({ title = "Home", children }) {
           justifyContent: "space-between",
           padding: "20px 14px",
           flexShrink: 0,
-          position: isMobile ? "fixed" : "sticky",
+          position: "fixed",
           top: 0,
           left: 0,
           alignSelf: "flex-start",
@@ -150,14 +161,10 @@ export default function AppShell({ title = "Home", children }) {
           overflowY: "auto",
           boxSizing: "border-box",
           zIndex: 1100,
-          transform: isMobile
-            ? drawerOpen
-              ? "translateX(0)"
-              : "translateX(-100%)"
-            : "none",
-          visibility: isMobile && !drawerOpen ? "hidden" : "visible",
-          transition: isMobile ? "transform 0.24s cubic-bezier(0.4, 0, 0.2, 1)" : "none",
-          boxShadow: isMobile && drawerOpen ? "6px 0 24px rgba(0, 0, 0, 0.22)" : "none",
+          transform: drawerOpen ? "none" : "translateX(-105%)",
+          visibility: !drawerOpen ? "hidden" : "visible",
+          transition: "transform .28s ease",
+          boxShadow: drawerOpen ? "6px 0 24px rgba(0, 0, 0, 0.22)" : "none",
         }}
       >
         <div>
@@ -171,7 +178,7 @@ export default function AppShell({ title = "Home", children }) {
           >
             <Link
               to={staffUser ? "/authority" : "/"}
-              onClick={() => isMobile && setDrawerOpen(false)}
+              onClick={() => setDrawerOpen(false)}
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -194,12 +201,16 @@ export default function AppShell({ title = "Home", children }) {
                   fontSize: 15,
                 }}
               >
+                {isMobile ? (
+                <img alt="" width="24" height="24" src="./garden.webp" />
+                ) : (
                 <UpenIcon name="landmark" size={18} />
+                )}
               </span>
               <span>CitySeva</span>
             </Link>
 
-            {isMobile && (
+            {
               <button
                 type="button"
                 aria-label="Close navigation menu"
@@ -218,7 +229,7 @@ export default function AppShell({ title = "Home", children }) {
               >
                 <UpenIcon name="close" size={18} />
               </button>
-            )}
+            }
           </div>
 
           <nav style={{ display: "grid", gap: 6 }}>
@@ -227,7 +238,7 @@ export default function AppShell({ title = "Home", children }) {
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                onClick={() => isMobile && setDrawerOpen(false)}
+                onClick={() => setDrawerOpen(false)}
                 style={({ isActive }) => ({
                   display: "flex",
                   alignItems: "center",
@@ -255,7 +266,7 @@ export default function AppShell({ title = "Home", children }) {
         <button
           type="button"
           onClick={() => {
-            if (isMobile) setDrawerOpen(false);
+            setDrawerOpen(false);
             setHelp(true);
           }}
           style={{
@@ -279,6 +290,7 @@ export default function AppShell({ title = "Home", children }) {
 
       {/* Main Content Area */}
       <div
+        inert={drawerOpen}
         style={{
           flex: 1,
           display: "flex",
@@ -303,8 +315,8 @@ export default function AppShell({ title = "Home", children }) {
             zIndex: 50,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-            {isMobile && (
+          <div className="brandline">
+            {
               <button
                 type="button"
                 aria-label="Open navigation menu"
@@ -324,22 +336,30 @@ export default function AppShell({ title = "Home", children }) {
               >
                 <UpenIcon name="menu" size={21} />
               </button>
-            )}
-            <div
-              style={{
-                fontSize: 15,
-                fontWeight: 700,
-                color: "#1A2E25",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-            >
-              {isMobile && location.pathname === "/" ? "CitySeva" : title}
-            </div>
+            }
+            <Link className="wordmark" to="/">
+              <img src="./garden.webp" alt="" width="40" height="40" />
+              CitySeva
+            </Link>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 3 : 16, flexShrink: 0 }}>
+          {!isMobile && (
+            <nav className="toplinks">
+              {navItems.slice(0, 4).map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end}>
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: isMobile ? 3 : 16,
+              flexShrink: 0,
+            }}
+          >
             {isMobile && (
               <button
                 type="button"
@@ -373,7 +393,13 @@ export default function AppShell({ title = "Home", children }) {
             </select>
 
             {staffUser ? (
-              <div style={{ display: "flex", alignItems: "center", gap: isMobile ? 6 : 10 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: isMobile ? 6 : 10,
+                }}
+              >
                 {!isMobile && (
                   <Link
                     to="/authority/profile"
@@ -429,13 +455,22 @@ export default function AppShell({ title = "Home", children }) {
                   whiteSpace: "nowrap",
                 }}
               >
-                {isMobile ? <UpenIcon name="login" size={19} /> : `→] ${t("staffSignIn")}`}
+                {isMobile ? (
+                  <UpenIcon name="login" size={19} />
+                ) : (
+                  `${t("staffSignIn")}`
+                )}
               </button>
             )}
           </div>
         </header>
 
-        <main key={location.pathname} className="motion-page" style={{ flex: 1, minWidth: 0 }}>
+        <main
+          aria-label={title}
+          key={location.pathname}
+          className="motion-page"
+          style={{ flex: 1, minWidth: 0 }}
+        >
           {children}
         </main>
 
@@ -469,9 +504,26 @@ export default function AppShell({ title = "Home", children }) {
               borderTop: "1px solid #1E3F31",
             }}
           >
-            <strong style={{ color: "#FFFFFF", fontSize: 16 }}>CitySeva</strong>
+            <Link className="wordmark" to="/">
+              CitySeva
+            </Link>
+            <nav>
+              {navItems.map((item) => (
+                <Link key={item.to} to={item.to}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <button
+              aria-label="Back to top"
+              onClick={() => window.scrollTo({ top: 0 })}
+            >
+              ↑
+            </button>
             <span style={{ color: "#DCE7E0" }}>{t("tagline")}</span>
-            <span style={{ color: "#B7CFC3", fontSize: 12 }}>{t("noAccount")}</span>
+            <span style={{ color: "#B7CFC3", fontSize: 12 }}>
+              {t("noAccount")}
+            </span>
           </footer>
         )}
       </div>
@@ -483,4 +535,4 @@ export default function AppShell({ title = "Home", children }) {
       />
     </div>
   );
-}q
+}

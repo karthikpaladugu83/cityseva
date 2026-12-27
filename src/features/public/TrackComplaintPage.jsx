@@ -162,7 +162,7 @@ export default function TrackComplaintPage() {
           }}
         >
           <input
-            value={queryRef}
+            aria-label={t("trackComplaint")} value={queryRef}
             onChange={(e) => setQueryRef(e.target.value)}
             placeholder={t("trackPlaceholder")}
             style={{

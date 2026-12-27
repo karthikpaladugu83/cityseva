@@ -11,6 +11,11 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(Alerts.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        // The local HTML launch view takes over when the WebView draws its first frame.
+        if (getBridge() != null) {
+            getBridge().getWebView().setBackgroundColor(0xfffcfbf7);
+        }
     }
 }
+
 

@@ -104,12 +104,7 @@ export default function AppShell({ title = "Home", children }) {
   const staffNavItems = [
     { to: "/authority", label: copy.dashboard, icon: "dashboard", end: true },
     { to: "/authority/queue", label: copy.queue, icon: "queue", end: true },
-    {
-      to: "/authority/profile",
-      label: copy.profile,
-      icon: "profile",
-      end: true,
-    },
+    { to: "/authority/profile", label: copy.profile, icon: "profile", end: true },
   ];
 
   const navItems = staffUser ? staffNavItems : citizenNavItems;
@@ -206,7 +201,11 @@ export default function AppShell({ title = "Home", children }) {
                   fontSize: 15,
                 }}
               >
+                {isMobile ? (
                 <img alt="" width="24" height="24" src="./garden.webp" />
+                ) : (
+                <UpenIcon name="landmark" size={18} />
+                )}
               </span>
               <span>CitySeva</span>
             </Link>
@@ -254,13 +253,7 @@ export default function AppShell({ title = "Home", children }) {
                   transition: "background 0.15s ease",
                 })}
               >
-                <span
-                  style={{
-                    display: "inline-flex",
-                    width: 20,
-                    justifyContent: "center",
-                  }}
-                >
+                <span style={{ display: "inline-flex", width: 20, justifyContent: "center" }}>
                   <UpenIcon name={item.icon} size={20} />
                 </span>
                 <span>{item.label}</span>
